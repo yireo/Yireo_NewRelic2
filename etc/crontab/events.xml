@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="default">
+        <observer name="yireo_newrelic2_crontab"
+                  instance="Yireo\NewRelic2\Model\Observer\Crontab"/>
+    </event>
+</config>
