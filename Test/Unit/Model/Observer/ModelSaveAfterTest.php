@@ -33,10 +33,29 @@ class ModelSaveAfterTest extends TestCase
         (new ModelSaveAfter($agent, $this->getHelper(true)))->execute($this->getObserver());
     }
 
-    private function getHelper(bool $trackModels): Data
+    public function testDeleteMetricIsAddedWhenModelTrackingIsEnabled(): void
+    {
+        $agent = $this->createMock(Agent::class);
+        $agent->expects($this->once())
+            ->method('addCustomMetric')
+            ->with(DataObject::class . '::delete', 1.0);
+
+        (new ModelDeleteAfter($agent, $this->getHelper(true)))->execute($this->getObserver());
+    }
+
+    public function testNoMetricIsAddedWhenModuleIsDisabled(): void
+    {
+        $agent = $this->createMock(Agent::class);
+        $agent->expects($this->never())->method('addCustomMetric');
+
+        (new ModelSaveAfter($agent, $this->getHelper(true, false)))->execute($this->getObserver());
+        (new ModelDeleteAfter($agent, $this->getHelper(true, false)))->execute($this->getObserver());
+    }
+
+    private function getHelper(bool $trackModels, bool $enabled = true): Data
     {
         $helper = $this->createMock(Data::class);
-        $helper->method('isEnabled')->willReturn(true);
+        $helper->method('isEnabled')->willReturn($enabled);
         $helper->method('isTrackModels')->willReturn($trackModels);
 
         return $helper;

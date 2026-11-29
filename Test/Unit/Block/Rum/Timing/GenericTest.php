@@ -13,6 +13,7 @@ namespace Yireo\NewRelic2\Test\Unit\Block\Rum\Timing;
 
 use Magento\Framework\View\Element\Context;
 use Magento\Framework\View\Helper\SecureHtmlRenderer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -73,6 +74,46 @@ class GenericTest extends TestCase
         $method = (new ReflectionClass(Generic::class))->getMethod('renderScript');
 
         $this->assertSame('', $method->invoke($block, ' '));
+    }
+
+    #[DataProvider('getCanShowSettings')]
+    public function testCanShowRequiresModuleAndRum(bool $enabled, bool $useRum, bool $expected)
+    {
+        $helper = $this->createMock(Data::class);
+        $helper->method('isEnabled')->willReturn($enabled);
+        $helper->method('isUseRUM')->willReturn($useRum);
+
+        $block = new Generic($this->getContextStub(), $helper, $this->createMock(SecureHtmlRenderer::class), []);
+        $method = (new ReflectionClass(Generic::class))->getMethod('_canShow');
+
+        $this->assertSame($expected, $method->invoke($block));
+    }
+
+    public static function getCanShowSettings(): array
+    {
+        return [
+            [true, true, true],
+            [true, false, false],
+            [false, true, false],
+            [false, false, false],
+        ];
+    }
+
+    #[DataProvider('getCanShowSettings')]
+    public function testToHtmlOnlyRendersContentWhenShown(bool $enabled, bool $useRum, bool $expected)
+    {
+        $helper = $this->createMock(Data::class);
+        $helper->method('isEnabled')->willReturn($enabled);
+        $helper->method('isUseRUM')->willReturn($useRum);
+
+        $block = $this->getMockBuilder(Generic::class)
+            ->setConstructorArgs([$this->getContextStub(), $helper, $this->createMock(SecureHtmlRenderer::class), []])
+            ->onlyMethods(['getContentHtml'])
+            ->getMock();
+        $block->method('getContentHtml')->willReturn('<script>content</script>');
+
+        $method = (new ReflectionClass(Generic::class))->getMethod('_toHtml');
+        $this->assertSame($expected ? '<script>content</script>' : '', $method->invoke($block));
     }
 
     /**

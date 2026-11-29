@@ -40,20 +40,45 @@ class EncryptLicenseKeyTest extends TestCase
         $this->assertSame($encrypted, $this->getLicense());
     }
 
-    private function saveLicense(string $value): void
+    public function testEmptyLicenseIsLeftAlone(): void
     {
-        Bootstrap::getObjectManager()->get(WriterInterface::class)
-            ->save(EncryptLicenseKey::CONFIG_PATH, $value);
+        $this->saveLicense('');
+
+        Bootstrap::getObjectManager()->create(EncryptLicenseKey::class)->apply();
+
+        $this->assertSame('', $this->getLicense());
     }
 
-    private function getLicense(): string
+    public function testLicensesOfAllScopesAreEncrypted(): void
+    {
+        $this->saveLicense('website-license', 'websites', 1);
+        $this->saveLicense('store-license', 'stores', 1);
+
+        Bootstrap::getObjectManager()->create(EncryptLicenseKey::class)->apply();
+
+        $encryptor = Bootstrap::getObjectManager()->get(EncryptorInterface::class);
+        foreach (['websites' => 'website-license', 'stores' => 'store-license'] as $scope => $license) {
+            $value = $this->getLicense($scope, 1);
+            $this->assertMatchesRegularExpression('/^\d+:\d+:/', $value, $scope);
+            $this->assertSame($license, $encryptor->decrypt($value), $scope);
+        }
+    }
+
+    private function saveLicense(string $value, string $scope = 'default', int $scopeId = 0): void
+    {
+        Bootstrap::getObjectManager()->get(WriterInterface::class)
+            ->save(EncryptLicenseKey::CONFIG_PATH, $value, $scope, $scopeId);
+    }
+
+    private function getLicense(string $scope = 'default', int $scopeId = 0): string
     {
         $resource = Bootstrap::getObjectManager()->get(ResourceConnection::class);
         $connection = $resource->getConnection();
         $select = $connection->select()
             ->from($resource->getTableName('core_config_data'), ['value'])
             ->where('path = ?', EncryptLicenseKey::CONFIG_PATH)
-            ->where('scope = ?', 'default');
+            ->where('scope = ?', $scope)
+            ->where('scope_id = ?', $scopeId);
 
         return (string)$connection->fetchOne($select);
     }

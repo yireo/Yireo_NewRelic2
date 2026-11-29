@@ -173,6 +173,47 @@ class DataTest extends TestCase
         $this->assertTrue($this->targetHelper->isAdmin());
     }
 
+    public function testIsNotEnabledWhenDisabledInConfig()
+    {
+        $this->config['newrelic2/settings/enabled'] = '0';
+        $this->assertFalse($this->targetHelper->isEnabled());
+    }
+
+    public function testIsNotEnabledWithoutNewRelicExtension()
+    {
+        if (extension_loaded('newrelic')) {
+            $this->markTestSkipped('The newrelic extension is loaded');
+        }
+
+        $this->config['newrelic2/settings/fake_module'] = '0';
+        $this->assertFalse($this->targetHelper->hasNewRelicModule());
+        $this->assertFalse($this->targetHelper->isEnabled());
+    }
+
+    public function testIsNotDebugWhenModuleIsDisabled()
+    {
+        $this->config['newrelic2/settings/enabled'] = '0';
+        $this->assertFalse($this->targetHelper->isDebug());
+    }
+
+    public function testIsNotAdminInFrontend()
+    {
+        $appState = $this->createMock(State::class);
+        $appState->method('getAreaCode')->willReturn('frontend');
+        $helper = new Data($this->_getContextStub(), $appState, $this->createMock(EncryptorInterface::class));
+
+        $this->assertFalse($helper->isAdmin());
+    }
+
+    public function testEmptyConfigValuesReturnDefault()
+    {
+        $this->config['newrelic2/settings/appname'] = '';
+        $this->assertSame('fallback', $this->targetHelper->getConfigValue('appname', 'fallback'));
+        $this->assertNull($this->targetHelper->getAppName());
+        $this->assertTrue($this->targetHelper->getConfigFlag('appname', true));
+        $this->assertFalse($this->targetHelper->getConfigFlag('appname'));
+    }
+
     /**
      * Get a stub for the $appState object
      *

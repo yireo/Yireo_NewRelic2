@@ -78,4 +78,76 @@ class AgentTest extends TestCase
 
         $this->targetModel->setAppName('app', 'secret-license', true);
     }
+
+    public function testCallsArePassedToNewRelicFunctions(): void
+    {
+        $agent = $this->getAgentWithFunctions(true);
+
+        $this->assertTrue($agent->addCustomMetric('metric', 1.0));
+        $this->assertTrue($agent->addCustomParameter('param', 'value'));
+        $agent->setBackgroundJob(true);
+        $agent->setNameTransaction(42);
+        $agent->setAppName('app', 'license', false);
+
+        $this->assertSame([
+            ['newrelic_custom_metric', ['metric', 1.0]],
+            ['newrelic_add_custom_parameter', ['param', 'value']],
+            ['newrelic_background_job', [true]],
+            ['newrelic_name_transaction', ['42']],
+            ['newrelic_set_appname', ['app', 'license', false]],
+        ], $this->getRecordedCalls());
+    }
+
+    public function testAppNameIsNotSetWhenEmpty(): void
+    {
+        $this->getAgentWithFunctions(true)->setAppName('', 'license', true);
+
+        $this->assertSame([], $this->getRecordedCalls());
+    }
+
+    public function testNothingIsCalledWithoutNewRelicFunctions(): void
+    {
+        $agent = $this->getAgentWithFunctions(false);
+
+        $this->assertFalse($agent->addCustomMetric('metric', 1.0));
+        $this->assertFalse($agent->addCustomParameter('param', 'value'));
+        $agent->setBackgroundJob(true);
+        $agent->setNameTransaction('foo');
+        $agent->setAppName('app', 'license', true);
+        $agent->setUserAttributes('42', '', '');
+
+        $this->assertSame([], $this->getRecordedCalls());
+    }
+
+    public function testUserAttributesAreLoggedWhenDebugIsEnabled(): void
+    {
+        $this->helper->method('isDebug')->willReturn(true);
+        $this->logger->expects($this->once())
+            ->method('debug')
+            ->with($this->logicalAnd(
+                $this->stringContains('setUserAttributes'),
+                $this->stringContains('sku')
+            ));
+
+        $this->getAgentWithFunctions(false)->setUserAttributes('42', '', 'sku');
+    }
+
+    private function getAgentWithFunctions(bool $functionsExist): Agent
+    {
+        require_once __DIR__ . '/_files/newrelic-functions.php';
+        $GLOBALS['newrelic2_test_calls'] = [];
+
+        $agent = $this->getMockBuilder(Agent::class)
+            ->setConstructorArgs([$this->logger, $this->helper])
+            ->onlyMethods(['functionExists'])
+            ->getMock();
+        $agent->method('functionExists')->willReturn($functionsExist);
+
+        return $agent;
+    }
+
+    private function getRecordedCalls(): array
+    {
+        return $GLOBALS['newrelic2_test_calls'] ?? [];
+    }
 }
