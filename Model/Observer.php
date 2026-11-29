@@ -110,10 +110,22 @@ abstract class Observer implements \Magento\Framework\Event\ObserverInterface
         }
 
         $request = $action->getRequest();
-        $actionName = $request->getActionName();
-        $this->agent->setNameTransaction($actionName);
+        $this->agent->setNameTransaction($this->getTransactionName($request));
 
         return $this;
+    }
+
+    /**
+     * @param \Magento\Framework\App\RequestInterface $request
+     * @return string
+     */
+    private function getTransactionName($request): string
+    {
+        if ($request instanceof \Magento\Framework\App\Request\Http) {
+            return (string)$request->getFullActionName('/');
+        }
+
+        return (string)$request->getModuleName() . '/' . (string)$request->getActionName();
     }
 
     /**
