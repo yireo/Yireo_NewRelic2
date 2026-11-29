@@ -1,0 +1,19 @@
+{
+    "name": "yireo/magento2-newrelic2-test-fixture",
+    "version": "1.0.0",
+    "description": "Test fixture for Yireo_NewRelic2: Fakes the New Relic PHP agent functions and adds the recorded calls to the page. Do not install in production.",
+    "type": "magento2-module",
+    "require": {
+        "yireo/magento2-newrelic2": "*"
+    },
+    "license": "OSL-3.0",
+    "autoload": {
+        "files": [
+            "registration.php",
+            "functions.php"
+        ],
+        "psr-4": {
+            "Yireo\\NewRelic2TestFixture\\": ""
+        }
+    }
+}
