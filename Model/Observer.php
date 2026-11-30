@@ -100,17 +100,15 @@ abstract class Observer implements \Magento\Framework\Event\ObserverInterface
     /**
      * Method to track the controller-action
      *
-     * @param \Magento\Backend\Controller\Adminhtml\Cache\Index\Interceptor $action
      * @return $this
      */
-    protected function _trackControllerAction($action) 
+    protected function _trackControllerAction()
     {
         if (!$this->helper->isTrackController()) {
             return $this;
         }
 
-        $request = $action->getRequest();
-        $this->agent->setNameTransaction($this->getTransactionName($request));
+        $this->agent->setNameTransaction($this->getTransactionName($this->request));
 
         return $this;
     }

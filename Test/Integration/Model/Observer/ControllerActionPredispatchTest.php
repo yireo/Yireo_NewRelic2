@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Yireo\NewRelic2\Test\Integration\Model\Observer;
 
-use Magento\Framework\App\Action\Action;
+use Magento\Framework\App\ActionInterface;
 use Magento\Framework\App\Config\MutableScopeConfigInterface;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\Encryption\EncryptorInterface;
@@ -53,15 +53,18 @@ class ControllerActionPredispatchTest extends TestCase
         $agent->expects($this->once())->method('setAppName')->with('app', 'plain-license', true);
         $agent->expects($this->once())->method('setNameTransaction')->with('catalog/product/view');
 
-        $observer = $objectManager->create(ControllerActionPredispatch::class, ['agent' => $agent]);
+        $observer = $objectManager->create(
+            ControllerActionPredispatch::class,
+            ['agent' => $agent, 'request' => $this->getRequest()]
+        );
         $observer->execute($this->getObserver());
     }
 
     /**
      * @magentoAppArea adminhtml
-     * @magentoConfigFixture default/newrelic2/settings/enabled 1
-     * @magentoConfigFixture default/newrelic2/settings/fake_module 1
-     * @magentoConfigFixture default/newrelic2/settings/appname app
+     * @magentoConfigFixture current_store newrelic2/settings/enabled 1
+     * @magentoConfigFixture current_store newrelic2/settings/fake_module 1
+     * @magentoConfigFixture current_store newrelic2/settings/appname app
      */
     public function testAdminRequestIsTracked(): void
     {
@@ -72,7 +75,10 @@ class ControllerActionPredispatchTest extends TestCase
         $agent->expects($this->once())->method('setAppName');
         $agent->expects($this->once())->method('setNameTransaction')->with('catalog/product/view');
 
-        $observer = $objectManager->create(ControllerActionPredispatch::class, ['agent' => $agent]);
+        $observer = $objectManager->create(
+            ControllerActionPredispatch::class,
+            ['agent' => $agent, 'request' => $this->getRequest()]
+        );
         $observer->execute($this->getObserver());
     }
 
@@ -88,15 +94,19 @@ class ControllerActionPredispatchTest extends TestCase
         );
     }
 
-    private function getObserver(): CoreObserver
+    private function getRequest(): Http
     {
         $request = Bootstrap::getObjectManager()->create(Http::class);
         $request->setRouteName('catalog');
         $request->setControllerName('product');
         $request->setActionName('view');
 
-        $action = $this->createMock(Action::class);
-        $action->method('getRequest')->willReturn($request);
+        return $request;
+    }
+
+    private function getObserver(): CoreObserver
+    {
+        $action = $this->createMock(ActionInterface::class);
 
         return new CoreObserver(['event' => new Event(['controller_action' => $action])]);
     }

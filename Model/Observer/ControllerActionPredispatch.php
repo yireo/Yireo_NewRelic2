@@ -38,7 +38,7 @@ class ControllerActionPredispatch extends Observer
         }
 
         $this->_setupAppName();
-        $this->_trackControllerAction($observer->getEvent()->getControllerAction());
+        $this->_trackControllerAction();
 
         // Ignore Apdex for Magento Admin Panel pages
         if ($this->helper->isAdmin()) {

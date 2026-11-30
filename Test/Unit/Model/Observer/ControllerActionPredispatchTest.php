@@ -5,6 +5,7 @@ namespace Yireo\NewRelic2\Test\Unit\Model\Observer;
 
 use Magento\Customer\Model\Session;
 use Magento\Framework\App\Action\Action;
+use Magento\Framework\App\ActionInterface;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Event;
@@ -68,7 +69,7 @@ class ControllerActionPredispatchTest extends TestCase
         $request->method('getFullActionName')->with('/')->willReturn('catalog/product/view');
         $request->method('getActionName')->willReturn('view');
 
-        $this->createObserver()->execute($this->getObserver($request));
+        $this->createObserver($request)->execute($this->getObserver());
     }
 
     public function testTransactionIsNamedWithRouteForGenericRequests(): void
@@ -81,23 +82,35 @@ class ControllerActionPredispatchTest extends TestCase
         $request->method('getModuleName')->willReturn('cms');
         $request->method('getActionName')->willReturn('index');
 
-        $this->createObserver()->execute($this->getObserver($request));
+        $this->createObserver($request)->execute($this->getObserver());
     }
 
-    private function getObserver(?RequestInterface $request = null): CoreObserver
+    public function testControllerWithoutGetRequestIsSupported(): void
     {
-        $action = $this->createMock(Action::class);
-        $action->method('getRequest')->willReturn($request ?? $this->createMock(Http::class));
+        $this->helper->method('isEnabled')->willReturn(true);
+        $this->helper->method('isTrackController')->willReturn(true);
+        $this->agent->expects($this->once())->method('setNameTransaction')->with('loki/index/configure');
 
-        return new CoreObserver(['event' => new Event(['controller_action' => $action])]);
+        $request = $this->createMock(Http::class);
+        $request->method('getFullActionName')->with('/')->willReturn('loki/index/configure');
+
+        $action = $this->createMock(ActionInterface::class);
+        $observer = new CoreObserver(['event' => new Event(['controller_action' => $action])]);
+
+        $this->createObserver($request)->execute($observer);
     }
 
-    private function createObserver(): ControllerActionPredispatch
+    private function getObserver(): CoreObserver
+    {
+        return new CoreObserver(['event' => new Event(['controller_action' => $this->createMock(Action::class)])]);
+    }
+
+    private function createObserver(?RequestInterface $request = null): ControllerActionPredispatch
     {
         return new ControllerActionPredispatch(
             $this->agent,
             $this->helper,
-            $this->createMock(Http::class),
+            $request ?? $this->createMock(Http::class),
             $this->createMock(StoreManagerInterface::class),
             $this->createMock(Session::class),
             $this->createMock(Registry::class),
