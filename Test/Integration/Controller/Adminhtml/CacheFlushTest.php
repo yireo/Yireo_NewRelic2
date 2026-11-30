@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Yireo\NewRelic2\Test\Integration\Controller\Adminhtml;
 
 use Magento\Framework\Event\ManagerInterface as EventManager;
+use Magento\PageCache\Model\Cache\Type as PageCacheType;
 use Magento\TestFramework\TestCase\AbstractBackendController;
 use Yireo\NewRelic2\Test\Integration\RecordsAgentCalls;
 
@@ -27,8 +28,8 @@ class CacheFlushTest extends AbstractBackendController
     }
 
     /**
-     * @magentoConfigFixture default/newrelic2/settings/enabled 1
-     * @magentoConfigFixture default/newrelic2/settings/fake_module 1
+     * @magentoConfigFixture current_store newrelic2/settings/enabled 1
+     * @magentoConfigFixture current_store newrelic2/settings/fake_module 1
      */
     public function testFlushAllIsTracked(): void
     {
@@ -39,8 +40,8 @@ class CacheFlushTest extends AbstractBackendController
     }
 
     /**
-     * @magentoConfigFixture default/newrelic2/settings/enabled 1
-     * @magentoConfigFixture default/newrelic2/settings/fake_module 1
+     * @magentoConfigFixture current_store newrelic2/settings/enabled 1
+     * @magentoConfigFixture current_store newrelic2/settings/fake_module 1
      */
     public function testFlushSystemIsTracked(): void
     {
@@ -50,8 +51,8 @@ class CacheFlushTest extends AbstractBackendController
     }
 
     /**
-     * @magentoConfigFixture default/newrelic2/settings/enabled 1
-     * @magentoConfigFixture default/newrelic2/settings/fake_module 1
+     * @magentoConfigFixture current_store newrelic2/settings/enabled 1
+     * @magentoConfigFixture current_store newrelic2/settings/fake_module 1
      */
     public function testRefreshTypeIsTracked(): void
     {
@@ -61,8 +62,19 @@ class CacheFlushTest extends AbstractBackendController
     }
 
     /**
-     * @magentoConfigFixture default/newrelic2/settings/enabled 0
-     * @magentoConfigFixture default/newrelic2/settings/fake_module 1
+     * @magentoConfigFixture current_store newrelic2/settings/enabled 1
+     * @magentoConfigFixture current_store newrelic2/settings/fake_module 1
+     */
+    public function testFullPageCacheCleanIsTracked(): void
+    {
+        $this->_objectManager->get(PageCacheType::class)->clean();
+
+        $this->assertContains('Magento/Event/adminhtmlCacheRefreshType:full_page', $this->getCustomMetricNames());
+    }
+
+    /**
+     * @magentoConfigFixture current_store newrelic2/settings/enabled 0
+     * @magentoConfigFixture current_store newrelic2/settings/fake_module 1
      */
     public function testNothingIsTrackedWhenDisabled(): void
     {

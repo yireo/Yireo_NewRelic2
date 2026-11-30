@@ -22,7 +22,7 @@ class AdminhtmlCacheObserversTest extends TestCase
         $agent = $this->createMock(Agent::class);
         $agent->expects($this->once())->method('addCustomMetric')->with($metric, 1.0);
 
-        $this->createObserver($observerClass, $agent, true)->execute(new CoreObserver());
+        $this->createObserver($observerClass, $agent, true)->execute(new CoreObserver(['event' => new Event()]));
     }
 
     #[DataProvider('getFlushObservers')]
@@ -31,7 +31,7 @@ class AdminhtmlCacheObserversTest extends TestCase
         $agent = $this->createMock(Agent::class);
         $agent->expects($this->never())->method('addCustomMetric');
 
-        $this->createObserver($observerClass, $agent, false)->execute(new CoreObserver());
+        $this->createObserver($observerClass, $agent, false)->execute(new CoreObserver(['event' => new Event()]));
     }
 
     public static function getFlushObservers(): array
@@ -39,7 +39,7 @@ class AdminhtmlCacheObserversTest extends TestCase
         return [
             [AdminhtmlCacheFlushAll::class, 'Magento/Event/adminhtmlCacheFlushAll'],
             [AdminhtmlCacheFlushSystem::class, 'Magento/Event/adminhtmlCacheFlushSystem'],
-            [AdminhtmlCacheRefreshType::class, 'Magento/Event/adminhtmlCacheRefreshType:'],
+            [AdminhtmlCacheRefreshType::class, 'Magento/Event/adminhtmlCacheRefreshType:full_page'],
         ];
     }
 

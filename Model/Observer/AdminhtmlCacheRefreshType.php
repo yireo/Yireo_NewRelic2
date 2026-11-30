@@ -59,7 +59,7 @@ class AdminhtmlCacheRefreshType implements ObserverInterface
         }
 
         $event = $observer->getEvent();
-        $refreshType = $event->getType();
+        $refreshType = (string)$event->getType() ?: 'full_page';
 
         $this->agent->addCustomMetric('Magento/Event/adminhtmlCacheRefreshType:'.$refreshType, (float)1.0);
 
