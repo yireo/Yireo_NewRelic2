@@ -25,6 +25,8 @@ class AgentTest extends TestCase
 
     protected function setUp(): void
     {
+        require_once __DIR__ . '/_files/newrelic-functions.php';
+        $GLOBALS['newrelic2_test_calls'] = [];
         $this->logger = $this->createMock(LoggerInterface::class);
         $this->helper = $this->createMock(Data::class);
         $this->targetModel = new Agent($this->logger, $this->helper);
@@ -134,9 +136,6 @@ class AgentTest extends TestCase
 
     private function getAgentWithFunctions(bool $functionsExist): Agent
     {
-        require_once __DIR__ . '/_files/newrelic-functions.php';
-        $GLOBALS['newrelic2_test_calls'] = [];
-
         $agent = $this->getMockBuilder(Agent::class)
             ->setConstructorArgs([$this->logger, $this->helper])
             ->onlyMethods(['functionExists'])

@@ -83,7 +83,8 @@ export function defineNewRelic2TrackingTests(theme: string) {
         await openPage(page, TEST_PRODUCT_URL);
 
         const calls = await getRecordedCalls(page);
-        expect(getCallArguments(calls, 'newrelic_name_transaction')).toEqual([['catalog/product/view']]);
+        // A URL rewrite first dispatches a forward without route, New Relic uses the last transaction name
+        expect(getCallArguments(calls, 'newrelic_name_transaction').at(-1)).toEqual(['catalog/product/view']);
 
         const parameters = getCustomParameters(calls);
         expect(parameters['magento_product_sku']).toBe(TEST_PRODUCT.sku);

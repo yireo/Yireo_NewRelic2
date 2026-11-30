@@ -49,9 +49,9 @@ class AbstractBlockTest extends TestCase
 
     /**
      * @magentoAppArea adminhtml
-     * @magentoConfigFixture default/newrelic2/settings/enabled 1
-     * @magentoConfigFixture default/newrelic2/settings/fake_module 1
-     * @magentoConfigFixture default/newrelic2/settings/track_blocks 1
+     * @magentoConfigFixture current_store newrelic2/settings/enabled 1
+     * @magentoConfigFixture current_store newrelic2/settings/fake_module 1
+     * @magentoConfigFixture current_store newrelic2/settings/track_blocks 1
      */
     public function testRenderedBlockIsNotTrackedInAdmin(): void
     {
