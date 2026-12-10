@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 10 December 2026
+### Fixed
+- Cron runs were not tracked, because the crontab observer was never registered in the crontab area
+- Transactions are now named after the full action name (e.g. `catalog_product_view`) instead of only the action name (e.g. `view`), so transactions of different controllers can be told apart
+- Fatal error in the predispatch observer when controller tracking was enabled and a controller only implemented ActionInterface
+- The cache refresh metric was reported with an empty cache type; it now falls back to `full_page`
+
 ## [0.4.0] - 25 November 2026
 ### Added
 - New settings "Send Customer ID", "Track Blocks" and "Track Models", all disabled by default
